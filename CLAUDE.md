@@ -2,7 +2,7 @@
 
 営業担当者が、訪問した顧客と訪問内容、課題・相談（Problem）、明日やること（Plan）を日報として報告し、直属の上長がコメントするWebアプリケーション。利用者は最大100人。
 
-現在はNext.jsのひな形を作った段階で、機能はまだ実装していない。テスト（Vitest、Playwright）は未設定で、設定したらコマンドをここに追記する。
+現在はNext.jsのひな形を作った段階で、機能はまだ実装していない。画面のテスト（Playwright）は未設定で、設定したらコマンドをここに追記する。
 
 ## コマンド
 
@@ -13,6 +13,7 @@
 | `npm run lint` / `npm run lint:fix` | ESLintで確認する／自動で直す |
 | `npm run format` / `npm run format:check` | Prettierで整形する／整形されているか確認する |
 | `npm run typecheck` | 型を確認する |
+| `npm test` / `npm run test:watch` | Vitestを一度だけ実行する／変更を監視して実行する |
 | `npm run db:migrate` | スキーマの変更をマイグレーションにしてDBに反映する |
 | `npm run db:generate` | Prisma Clientを生成する（`npm install` のときも自動で実行） |
 
@@ -20,7 +21,7 @@
 - 初回は `.env.example` を `.env` にコピーしてから `npm run db:migrate` を実行する。
 - Prismaは7系を使う（8系はリリース候補版のため）。`npm install prisma` だけだと8系が入るので、バージョンを指定する。
 - 整形はPrettierに任せる。Markdownは整形しない。
-- CI（`.github/workflows/ci.yml`）が、`main` への push とプルリクエストで、lint、整形、スキーマとマイグレーション、ビルド、型を確認する。
+- CI（`.github/workflows/ci.yml`）が、`main` への push とプルリクエストで、lint、整形、テスト、スキーマとマイグレーション、ビルド、型を確認する。
 - `main` は保護されていて、直接 push できない。作業用のブランチを作り、プルリクエストを出して、CI（`check`）が通ってからマージする。ブランチは最新の `main` を取り込んだ状態にする。
 - コミット時に、husky のフック（`.husky/pre-commit`）が、対象ファイルの ESLint と Prettier、全体の型チェックを実行する。ESLint は警告があってもコミットを止める。`--no-verify` で飛ばさない。
 
