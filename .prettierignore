@@ -1,0 +1,7 @@
+# 仕様書などのMarkdownは整形しない
+*.md
+package-lock.json
+next-env.d.ts
+.next/
+out/
+build/
