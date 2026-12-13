@@ -63,6 +63,7 @@ erDiagram
     CUSTOMER ||--o{ VISIT_RECORD : "訪問される"
     DAILY_REPORT ||--o{ COMMENT : "受ける"
     SALES_STAFF ||--o{ COMMENT : "投稿する"
+    SALES_STAFF ||--o{ SESSION : "ログインする"
 
     SALES_STAFF {
         bigint sales_staff_id PK "営業ID"
@@ -120,6 +121,14 @@ erDiagram
         timestamp created_at "作成日時"
         timestamp updated_at "更新日時"
     }
+
+    SESSION {
+        varchar token_hash PK "トークンのハッシュ値"
+        bigint sales_staff_id FK "営業ID"
+        varchar csrf_token "CSRFトークン"
+        timestamp last_accessed_at "最後の操作日時"
+        timestamp created_at "作成日時"
+    }
 ```
 
 ### 6.2 テーブルと制約
@@ -131,6 +140,7 @@ erDiagram
 | DAILY_REPORT | 日報 | (`sales_staff_id`, `report_date`) は一意 |
 | VISIT_RECORD | 訪問記録 | `report_id`、`customer_id`、`content` は必須 |
 | COMMENT | 上長コメント | `target_type` は `PROBLEM` か `PLAN`。投稿できるのは作成者の上長のみ（アプリ側で判定） |
+| SESSION | ログインセッション | トークンはハッシュ値で保存する。最後の操作から30分で失効する |
 
 ## 7. 決定事項
 

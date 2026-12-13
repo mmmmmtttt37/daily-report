@@ -13,8 +13,12 @@
 | `npm run lint` / `npm run lint:fix` | ESLintで確認する／自動で直す |
 | `npm run format` / `npm run format:check` | Prettierで整形する／整形されているか確認する |
 | `npm run typecheck` | 型を確認する |
+| `npm run db:migrate` | スキーマの変更をマイグレーションにしてDBに反映する |
+| `npm run db:generate` | Prisma Clientを生成する（`npm install` のときも自動で実行） |
 
 - ESLintは9系を使う。Next.jsのルールに含まれる `eslint-plugin-react` が10系に未対応のため。対応したら上げる。
+- 初回は `.env.example` を `.env` にコピーしてから `npm run db:migrate` を実行する。
+- Prismaは7系を使う（8系はリリース候補版のため）。`npm install prisma` だけだと8系が入るので、バージョンを指定する。
 - 整形はPrettierに任せる。Markdownは整形しない。
 - コミット時に、husky のフック（`.husky/pre-commit`）が、対象ファイルの ESLint と Prettier、全体の型チェックを実行する。ESLint は警告があってもコミットを止める。`--no-verify` で飛ばさない。
 
