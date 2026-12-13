@@ -20,6 +20,7 @@
 - 初回は `.env.example` を `.env` にコピーしてから `npm run db:migrate` を実行する。
 - Prismaは7系を使う（8系はリリース候補版のため）。`npm install prisma` だけだと8系が入るので、バージョンを指定する。
 - 整形はPrettierに任せる。Markdownは整形しない。
+- CI（`.github/workflows/ci.yml`）が、`main` への push とプルリクエストで、lint、整形、スキーマとマイグレーション、ビルド、型を確認する。
 - コミット時に、husky のフック（`.husky/pre-commit`）が、対象ファイルの ESLint と Prettier、全体の型チェックを実行する。ESLint は警告があってもコミットを止める。`--no-verify` で飛ばさない。
 
 ## 技術スタック
