@@ -2,7 +2,7 @@
 
 営業担当者が、訪問した顧客と訪問内容、課題・相談（Problem）、明日やること（Plan）を日報として報告し、直属の上長がコメントするWebアプリケーション。利用者は最大100人。
 
-現在はNext.jsのひな形を作った段階で、機能はまだ実装していない。画面のテスト（Playwright）は未設定で、設定したらコマンドをここに追記する。
+認証のAPIまで実装している。画面と、ほかのAPIはまだない。画面のテスト（Playwright）は未設定で、設定したらコマンドをここに追記する。
 
 ## コマンド
 
@@ -16,6 +16,7 @@
 | `npm test` / `npm run test:watch` | Vitestを一度だけ実行する／変更を監視して実行する |
 | `npm run db:migrate` | スキーマの変更をマイグレーションにしてDBに反映する |
 | `npm run db:generate` | Prisma Clientを生成する（`npm install` のときも自動で実行） |
+| `npm run db:seed` | 開発用の管理者を登録する（`.env` の `SEED_ADMIN_PASSWORD` を使う） |
 
 - ESLintは9系を使う。Next.jsのルールに含まれる `eslint-plugin-react` が10系に未対応のため。対応したら上げる。
 - 初回は `.env.example` を `.env` にコピーしてから `npm run db:migrate` を実行する。
@@ -39,6 +40,13 @@
 
 - 動かす場所を決めるときは、SQLiteが使えるかを先に確認する（ファイルを保存できない環境では使えない）。使えない場合は、PrismaでPostgreSQLなどに切り替える。
 - 性能テスト（`TC-NF-06`、`TC-NF-08`）で、SQLiteが100人の同時利用に耐えるかを確認する。
+
+## APIの作り方
+
+- Route Handlerは `route()`（`src/lib/api/errors.ts`）で包み、エラーは `ApiError` を投げる。
+- 本文の入力チェックは `readBody()`（`src/lib/api/body.ts`）とzodで行う。
+- ログインが必要なAPIは、最初に `requireSession()`（`src/lib/auth/session.ts`）を呼ぶ。CSRFの確認と30分の失効も、ここで行う。
+- DBは `getDb()`（`src/lib/db.ts`）で取得する。テストは、ファイルごとに空のDBが用意される（`src/test/setup-db.ts`）。
 
 ## 仕様の場所
 

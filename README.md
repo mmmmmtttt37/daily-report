@@ -3,7 +3,7 @@
 営業担当者が日々の訪問内容を報告し、上長がコメントで支援するWebアプリケーションです。
 
 > [!NOTE]
-> 開発の初期段階です。設計文書と開発環境はそろっていますが、画面とAPIはまだ実装していません。
+> 開発中です。認証のAPI（ログイン、ログアウト、利用者の取得）まで実装しています。画面と、ほかのAPIはまだありません。
 
 ## できること（予定）
 
@@ -41,6 +41,8 @@ npm run dev
 
 Windows の PowerShell でも、同じコマンドを使えます。
 
+ログインを試すには、`.env` の `SEED_ADMIN_PASSWORD` に8文字以上のパスワードを書いてから、`npm run db:seed` で開発用の管理者を登録します。
+
 起動したら、ブラウザで <http://localhost:3000> を開きます。今は Next.js の初期画面が表示されます。
 
 ## コマンド
@@ -56,6 +58,7 @@ Windows の PowerShell でも、同じコマンドを使えます。
 | `npm run typecheck` | 型を確認する |
 | `npm run db:migrate` | スキーマの変更をマイグレーションにしてDBに反映する |
 | `npm run db:generate` | Prisma Clientを生成する |
+| `npm run db:seed` | 開発用の管理者を登録する |
 
 ## 開発の進め方
 
