@@ -14,7 +14,6 @@ import { getDb } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { fixedNow, loginAs, request, TEST_PASSWORD } from "@/test/api";
 
-const PASSWORD = TEST_PASSWORD;
 const FAILED = "メールアドレスまたはパスワードが違います";
 const START = new Date("2026-12-14T00:00:00Z");
 
@@ -29,7 +28,7 @@ const minutesLater = (minutes: number) =>
 
 beforeAll(async () => {
   const db = await getDb();
-  const passwordHash = await hashPassword(PASSWORD);
+  const passwordHash = await hashPassword(TEST_PASSWORD);
   const create = (
     code: string,
     extra: { managerId?: number; isActive?: boolean } = {},
@@ -90,8 +89,8 @@ describe("ログイン", () => {
 
   it.each([
     ["TC-AUTH-02 誤ったパスワード", "s1@example.com", "wrong-password"],
-    ["TC-AUTH-03 存在しないメールアドレス", "none@example.com", PASSWORD],
-    ["TC-AUTH-04 無効な営業", "x1@example.com", PASSWORD],
+    ["TC-AUTH-03 存在しないメールアドレス", "none@example.com", TEST_PASSWORD],
+    ["TC-AUTH-04 無効な営業", "x1@example.com", TEST_PASSWORD],
   ])("%s は同じ401になる", async (_name, email, password) => {
     const response = await login(loginRequest({ email, password }));
 
@@ -132,7 +131,7 @@ describe("ログイン", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     const response = await login(
-      loginRequest({ email: "s1@example.com", password: PASSWORD }),
+      loginRequest({ email: "s1@example.com", password: TEST_PASSWORD }),
     );
 
     expect(response.status).toBe(500);

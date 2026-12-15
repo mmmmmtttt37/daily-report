@@ -62,7 +62,8 @@ export function params<T extends Record<string, string>>(values: T) {
   return { params: Promise.resolve(values) };
 }
 
-// 日時だけを固定する（setTimeout などは止めない）。vi.setSystemTime で動かせる
+// 日時だけを固定する（setTimeout などは止めない）。vi.setSystemTime で動かせる。
+// 戻すには、afterEach で vi.useRealTimers() を呼ぶ
 export function fixedNow(date: Date) {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(date);
