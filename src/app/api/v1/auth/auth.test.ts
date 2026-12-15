@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import {
   afterEach,
   beforeAll,
@@ -13,43 +12,17 @@ import { POST as logout } from "@/app/api/v1/auth/logout/route";
 import { GET as me } from "@/app/api/v1/auth/me/route";
 import { getDb } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import { fixedNow, loginAs, request, TEST_PASSWORD } from "@/test/api";
 
-const PASSWORD = "password-for-test";
+const PASSWORD = TEST_PASSWORD;
 const FAILED = "メールアドレスまたはパスワードが違います";
 const START = new Date("2026-12-14T00:00:00Z");
 
-const url = (path: string) => `https://example.test/api/v1/auth/${path}`;
-
-function loginRequest(body: unknown, contentType = "application/json") {
-  return new NextRequest(url("login"), {
-    method: "POST",
-    headers: { "content-type": contentType },
-    body: typeof body === "string" ? body : JSON.stringify(body),
-  });
-}
-
-function meRequest(cookie?: string) {
-  return new NextRequest(url("me"), { headers: cookie ? { cookie } : {} });
-}
-
-function logoutRequest(cookie: string, csrfToken?: string) {
-  const headers: Record<string, string> = { cookie };
-  if (csrfToken) headers["x-csrf-token"] = csrfToken;
-  return new NextRequest(url("logout"), { method: "POST", headers });
-}
-
-async function loginAs(email: string) {
-  const response = await login(loginRequest({ email, password: PASSWORD }));
-  expect(response.status).toBe(200);
-  const body = await response.json();
-  const setCookie = response.headers.get("set-cookie") ?? "";
-  return {
-    body,
-    setCookie,
-    cookie: setCookie.split(";")[0],
-    csrf: body.csrf_token as string,
-  };
-}
+const loginRequest = (body: unknown, contentType?: string) =>
+  request("/auth/login", { body, contentType });
+const meRequest = (cookie?: string) => request("/auth/me", { cookie });
+const logoutRequest = (cookie: string, csrf?: string) =>
+  request("/auth/logout", { method: "POST", cookie, csrf });
 
 const minutesLater = (minutes: number) =>
   vi.setSystemTime(new Date(START.getTime() + minutes * 60 * 1000));
@@ -76,8 +49,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(START);
+  fixedNow(START);
   const db = await getDb();
   await db.session.deleteMany();
   await db.salesStaff.update({
