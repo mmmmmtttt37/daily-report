@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import {
   afterEach,
   beforeAll,
@@ -13,50 +12,23 @@ import { POST as logout } from "@/app/api/v1/auth/logout/route";
 import { GET as me } from "@/app/api/v1/auth/me/route";
 import { getDb } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
+import { fixedNow, loginAs, request, TEST_PASSWORD } from "@/test/api";
 
-const PASSWORD = "password-for-test";
 const FAILED = "メールアドレスまたはパスワードが違います";
 const START = new Date("2026-12-14T00:00:00Z");
 
-const url = (path: string) => `https://example.test/api/v1/auth/${path}`;
-
-function loginRequest(body: unknown, contentType = "application/json") {
-  return new NextRequest(url("login"), {
-    method: "POST",
-    headers: { "content-type": contentType },
-    body: typeof body === "string" ? body : JSON.stringify(body),
-  });
-}
-
-function meRequest(cookie?: string) {
-  return new NextRequest(url("me"), { headers: cookie ? { cookie } : {} });
-}
-
-function logoutRequest(cookie: string, csrfToken?: string) {
-  const headers: Record<string, string> = { cookie };
-  if (csrfToken) headers["x-csrf-token"] = csrfToken;
-  return new NextRequest(url("logout"), { method: "POST", headers });
-}
-
-async function loginAs(email: string) {
-  const response = await login(loginRequest({ email, password: PASSWORD }));
-  expect(response.status).toBe(200);
-  const body = await response.json();
-  const setCookie = response.headers.get("set-cookie") ?? "";
-  return {
-    body,
-    setCookie,
-    cookie: setCookie.split(";")[0],
-    csrf: body.csrf_token as string,
-  };
-}
+const loginRequest = (body: unknown, contentType?: string) =>
+  request("/auth/login", { body, contentType });
+const meRequest = (cookie?: string) => request("/auth/me", { cookie });
+const logoutRequest = (cookie: string, csrf?: string) =>
+  request("/auth/logout", { method: "POST", cookie, csrf });
 
 const minutesLater = (minutes: number) =>
   vi.setSystemTime(new Date(START.getTime() + minutes * 60 * 1000));
 
 beforeAll(async () => {
   const db = await getDb();
-  const passwordHash = await hashPassword(PASSWORD);
+  const passwordHash = await hashPassword(TEST_PASSWORD);
   const create = (
     code: string,
     extra: { managerId?: number; isActive?: boolean } = {},
@@ -76,8 +48,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(START);
+  fixedNow(START);
   const db = await getDb();
   await db.session.deleteMany();
   await db.salesStaff.update({
@@ -118,8 +89,8 @@ describe("ログイン", () => {
 
   it.each([
     ["TC-AUTH-02 誤ったパスワード", "s1@example.com", "wrong-password"],
-    ["TC-AUTH-03 存在しないメールアドレス", "none@example.com", PASSWORD],
-    ["TC-AUTH-04 無効な営業", "x1@example.com", PASSWORD],
+    ["TC-AUTH-03 存在しないメールアドレス", "none@example.com", TEST_PASSWORD],
+    ["TC-AUTH-04 無効な営業", "x1@example.com", TEST_PASSWORD],
   ])("%s は同じ401になる", async (_name, email, password) => {
     const response = await login(loginRequest({ email, password }));
 
@@ -160,7 +131,7 @@ describe("ログイン", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     const response = await login(
-      loginRequest({ email: "s1@example.com", password: PASSWORD }),
+      loginRequest({ email: "s1@example.com", password: TEST_PASSWORD }),
     );
 
     expect(response.status).toBe(500);

@@ -47,6 +47,7 @@
 - 本文の入力チェックは `readBody()`（`src/lib/api/body.ts`）とzodで行う。
 - ログインが必要なAPIは、最初に `requireSession()`（`src/lib/auth/session.ts`）を呼ぶ。CSRFの確認と30分の失効も、ここで行う。
 - DBは `getDb()`（`src/lib/db.ts`）で取得する。テストは、ファイルごとに空のDBが用意される（`src/test/setup-db.ts`）。
+- APIのテストは、`src/test/api.ts` の `request()`、`loginAs()`、`params()`、`fixedNow()` を使う。`loginAs()` は、パスワードを `TEST_PASSWORD` でハッシュ化した営業でログインする。
 
 ## 仕様の場所
 
