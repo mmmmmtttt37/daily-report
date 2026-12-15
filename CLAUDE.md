@@ -48,6 +48,7 @@
 - ログインが必要なAPIは、最初に `requireSession()`（`src/lib/auth/session.ts`）を呼ぶ。CSRFの確認と30分の失効も、ここで行う。
 - DBは `getDb()`（`src/lib/db.ts`）で取得する。テストは、ファイルごとに空のDBが用意される（`src/test/setup-db.ts`）。
 - APIのテストは、`src/test/api.ts` の `request()`、`loginAs()`、`params()`、`fixedNow()` を使う。`loginAs()` は、パスワードを `TEST_PASSWORD` でハッシュ化した営業でログインする。
+- テストデータ（`doc/TEST_DEFINITION.md` 2章）は `src/test/fixtures.ts` の `seedTestData()`。データを変えるテストは、`beforeEach` で `resetData()` を呼んでから作り直す。
 
 ## 仕様の場所
 

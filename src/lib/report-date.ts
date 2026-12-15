@@ -26,3 +26,10 @@ export function isValidReportDate(
 
   return value <= toJapanDate(now);
 }
+
+/** YYYY-MM-DD に日数を足す（引くときは負の数）。日本時間かどうかに関係しない暦の計算 */
+export function addDays(date: string, days: number): string {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
