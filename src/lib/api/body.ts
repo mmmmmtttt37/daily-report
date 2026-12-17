@@ -2,7 +2,8 @@ import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { ApiError } from "@/lib/api/errors";
 
-/** zodのpathを、API仕様書の形式の文字列にする（例: ["visits", 1, "content"] → visits[1].content） */
+/** zodのpathを、API仕様書の形式の文字列にする（例: ["visits", 1, "content"] → visits[1].content）。
+ * キーに `.` や `[` を含む動的なキー（z.record）は区別できない。仕様では使わない */
 export function formatFieldPath(path: readonly PropertyKey[]): string {
   return path.reduce<string>((result, segment) => {
     if (typeof segment === "number") return `${result}[${segment}]`;

@@ -17,7 +17,7 @@ describe("formatFieldPath", () => {
   });
 });
 
-describe("readBody の details[].field", () => {
+describe("TC-RPT-19 readBody の details[].field（該当行を visits[1].content で示す）", () => {
   const schema = z.object({
     email: z.string().min(1, "必須です"),
     visits: z.array(z.object({ content: z.string().min(1, "必須です") })),
