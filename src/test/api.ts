@@ -2,8 +2,9 @@
 import { NextRequest } from "next/server";
 import { expect, vi } from "vitest";
 import { POST as login } from "@/app/api/v1/auth/login/route";
+import { TEST_PASSWORD } from "@/test/fixtures";
 
-export const TEST_PASSWORD = "password-for-test";
+export { TEST_PASSWORD };
 
 type RequestOptions = {
   method?: string;
