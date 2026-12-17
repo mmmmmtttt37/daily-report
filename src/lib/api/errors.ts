@@ -52,9 +52,9 @@ export function route<Context>(
   handler: (request: NextRequest, context: Context) => Promise<Response>,
 ): (request: NextRequest, context: Context) => Promise<Response>;
 export function route(
-  handler: (request: NextRequest, context: never) => Promise<Response>,
+  handler: (request: NextRequest, context: unknown) => Promise<Response>,
 ) {
-  return async (request: NextRequest, context: never): Promise<Response> => {
+  return async (request: NextRequest, context: unknown): Promise<Response> => {
     try {
       return await handler(request, context);
     } catch (error) {

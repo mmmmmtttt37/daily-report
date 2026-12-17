@@ -1,5 +1,6 @@
+import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, route } from "@/lib/api/errors";
 import { parseId } from "@/lib/api/id";
 
 describe("parseId", () => {
@@ -20,12 +21,19 @@ describe("parseId", () => {
     ["先頭が0", "01"],
     ["上限超え", "2147483648"],
     ["桁あふれ", "99999999999999999999"],
-  ])("%s（%j）は422 VALIDATION_ERROR", (_name, value) => {
+  ])("%s（%j）は422 VALIDATION_ERROR", async (_name, value) => {
+    expect(() => parseId(value)).toThrowError(
+      expect.objectContaining({ code: "VALIDATION_ERROR" }),
+    );
     expect(() => parseId(value)).toThrow(ApiError);
-    try {
+
+    const handler = route(async (): Promise<Response> => {
       parseId(value);
-    } catch (error) {
-      expect((error as ApiError).code).toBe("VALIDATION_ERROR");
-    }
+      return Response.json({});
+    });
+    const response = await handler(
+      new NextRequest("https://example.test/api/v1/reports/x"),
+    );
+    expect(response.status).toBe(422);
   });
 });
